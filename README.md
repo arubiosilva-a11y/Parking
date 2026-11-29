@@ -21,6 +21,10 @@ API REST de ParkControl. Requiere Java 25, Maven y PostgreSQL.
 
    Conserva el mismo secreto fuera del repositorio entre arranques si necesitas que sigan funcionando los tokens ya emitidos. `CORS_ORIGENES` admite una lista de orígenes separados por comas y usa `http://localhost:4200` por defecto. En un entorno compartido, sirve la API por HTTPS.
 
+## Datos de prueba
+
+En una base de desarrollo vacía, ejecuta [sql/data.sql](sql/data.sql) después de `sql/parking.sql` y antes de crear cuentas. El script carga 15 plazas por planta en los tres niveles, tarifas, promociones, abonados y tickets activos y pagados. Si el esquema ya contiene datos, omite la carga.
+
 ## Primer administrador y operadores
 
 Un responsable de la base de datos crea las cuentas de personal. Genera un hash BCrypt de la contraseña fuera del repositorio. Por ejemplo, si tienes el paquete Python `bcrypt` instalado, este comando pide la contraseña sin mostrarla:
