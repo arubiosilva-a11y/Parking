@@ -26,17 +26,25 @@ public class Tarifa {
     @Column(name = "min_cortesia")
     private Integer minCortesia;
 
+    @Column(name = "horas_maximas")
+    private Integer horasMaximas;
+
     @Column(name = "fecha_aplicacion")
     private LocalDateTime fechaAplicacion;
 
     @Column(name = "fecha_activacion_manual")
     private LocalDateTime fechaActivacionManual;
 
-    public Tarifa(Integer idTarifa, BigDecimal precioMin, Integer minCortesia,
+    public Integer getHorasMaximas() {
+        return horasMaximas == null ? 24 : horasMaximas;
+    }
+
+    public Tarifa(Integer idTarifa, BigDecimal precioMin, Integer minCortesia, Integer horasMaximas,
                   LocalDateTime fechaAplicacion) {
         this.idTarifa = idTarifa;
         this.precioMin = precioMin;
         this.minCortesia = minCortesia;
+        this.horasMaximas = horasMaximas;
         this.fechaAplicacion = fechaAplicacion;
     }
 }

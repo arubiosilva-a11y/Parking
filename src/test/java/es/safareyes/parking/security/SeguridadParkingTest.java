@@ -105,7 +105,7 @@ class SeguridadParkingTest {
 
     @Test
     void permiteConsultasPublicasYSwagger() throws Exception {
-        tarifas.save(new Tarifa(null, BigDecimal.ONE, 5, LocalDateTime.now().minusDays(1)));
+        tarifas.save(new Tarifa(null, BigDecimal.ONE, 5, 24, LocalDateTime.now().minusDays(1)));
         mvc.perform(get("/api/v1/plazas/disponibilidad")).andExpect(status().isOk());
         mvc.perform(get("/api/v1/tarifas/vigente")).andExpect(status().isOk());
         mvc.perform(get("/swagger-ui.html")).andExpect(status().is3xxRedirection());
@@ -118,8 +118,8 @@ class SeguridadParkingTest {
     @Test
     void elAdministradorActivaUnaTarifaParaLasNuevasEntradas() throws Exception {
         LocalDateTime ahora = LocalDateTime.now();
-        Tarifa anterior = tarifas.save(new Tarifa(null, BigDecimal.valueOf(2), 5, ahora.minusDays(1)));
-        Tarifa elegida = tarifas.save(new Tarifa(null, BigDecimal.ONE, 5, ahora.plusDays(2)));
+        Tarifa anterior = tarifas.save(new Tarifa(null, BigDecimal.valueOf(2), 5, 24, ahora.minusDays(1)));
+        Tarifa elegida = tarifas.save(new Tarifa(null, BigDecimal.ONE, 5, 24, ahora.plusDays(2)));
         plazas.save(new Plaza(null, 1, 0, "NORMAL", Estado.LIBRE));
         plazas.save(new Plaza(null, 2, 0, "NORMAL", Estado.LIBRE));
         String adminBearer = token(EMAIL_ADMIN);
@@ -170,14 +170,15 @@ class SeguridadParkingTest {
     }
 
     @Test
-    void cobraTodosLosMinutosDeUnaEstanciaLarga() throws Exception {
+    void limitaElCobroPorCadaBloqueDeVeinticuatroHoras() throws Exception {
         String adminBearer = token(EMAIL_ADMIN);
         String operadorBearer = token(EMAIL_OPERADOR);
         mvc.perform(post("/api/v1/tarifas")
                         .header(HttpHeaders.AUTHORIZATION, adminBearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("precioMin", new BigDecimal("0.05"),
-                                "minCortesia", 5, "fechaAplicacion", LocalDateTime.now().minusDays(2)))))
+                                "minCortesia", 5, "horasMaximas", 8,
+                                "fechaAplicacion", LocalDateTime.now().minusDays(2)))))
                 .andExpect(status().isCreated());
 
         plazas.save(new Plaza(null, 1, 0, "NORMAL", Estado.LIBRE));
@@ -206,7 +207,7 @@ class SeguridadParkingTest {
         int minutos = resultado.get("minutos").asInt();
         assertThat(minutos).isGreaterThanOrEqualTo(30 * 60);
         assertThat(resultado.get("importe").decimalValue())
-                .isEqualByComparingTo(new BigDecimal("0.05").multiply(BigDecimal.valueOf(minutos)));
+                .isEqualByComparingTo(new BigDecimal("48.00"));
     }
 
     @Test

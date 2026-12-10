@@ -23,11 +23,12 @@ API REST de ParkControl. Requiere Java 25, Maven y PostgreSQL.
 
 ## Bases existentes
 
-Si la base ya estaba instalada, ejecuta solo esta sentencia de [sql/data.sql](sql/data.sql) antes de arrancar la API. Puedes repetirla si la columna ya existe.
+Si la base ya estaba instalada, ejecuta solo esta sentencia de [sql/data.sql](sql/data.sql) antes de arrancar la API. Puedes repetirla si las columnas ya existen.
 
 ```sql
 ALTER TABLE parking.tarifa
-    ADD COLUMN IF NOT EXISTS fecha_activacion_manual timestamp without time zone;
+    ADD COLUMN IF NOT EXISTS fecha_activacion_manual timestamp without time zone,
+    ADD COLUMN IF NOT EXISTS horas_maximas integer;
 ```
 
 ## Datos de prueba

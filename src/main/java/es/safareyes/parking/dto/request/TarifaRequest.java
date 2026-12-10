@@ -18,6 +18,10 @@ public record TarifaRequest(
         Integer minCortesia,
 
         @NotNull
+        @Positive
+        Integer horasMaximas,
+
+        @NotNull
         LocalDateTime fechaAplicacion
 
 ) {}

@@ -4,7 +4,8 @@ SET LOCAL search_path TO parking, pg_catalog;
 
 -- Actualiza la tabla de tarifas si el esquema se creó antes de incorporar la activación manual.
 ALTER TABLE parking.tarifa
-    ADD COLUMN IF NOT EXISTS fecha_activacion_manual timestamp without time zone;
+    ADD COLUMN IF NOT EXISTS fecha_activacion_manual timestamp without time zone,
+    ADD COLUMN IF NOT EXISTS horas_maximas integer;
 
 -- Evita mezclar la muestra con datos existentes o cargarla dos veces.
 LOCK TABLE plaza, tarifa, abonado, promocion, ticket, descuento, usuario IN SHARE ROW EXCLUSIVE MODE;
@@ -32,8 +33,8 @@ BEGIN
     FROM generate_series(1, 3) AS niveles(nivel)
     CROSS JOIN generate_series(1, 15) AS plazas(numero);
 
-    INSERT INTO tarifa (precio_min, min_cortesia, fecha_aplicacion)
-    SELECT 0.035 - antiguedad * 0.001, 5,
+    INSERT INTO tarifa (precio_min, min_cortesia, horas_maximas, fecha_aplicacion)
+    SELECT 0.035 - antiguedad * 0.001, 5, 8,
            hoy - interval '15 days' - antiguedad * interval '6 months'
     FROM generate_series(0, 9) AS periodos(antiguedad);
 
