@@ -4,11 +4,13 @@ import es.safareyes.parking.dto.DisponibilidadPlantaView;
 import es.safareyes.parking.dto.request.PlazaRequest;
 import es.safareyes.parking.dto.response.PlazaResponse;
 import es.safareyes.parking.enums.Estado;
+import es.safareyes.parking.exception.ConflictoException;
 import es.safareyes.parking.exception.RecursoNoEncontradoException;
 import es.safareyes.parking.exception.ReglaNegocioException;
 import es.safareyes.parking.service.PlazaService;
 import es.safareyes.parking.mapper.PlazaMapper;
 import es.safareyes.parking.entity.Plaza;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import es.safareyes.parking.repository.IPlazaRepository;
@@ -40,8 +42,18 @@ public class PlazaServiceImpl implements PlazaService {
     @Override
     @Transactional
     public PlazaResponse crear(PlazaRequest request) {
+        long siguienteNumero = (long) plazaRepository.ultimoNumeroPorPlanta(request.planta()) + 1;
+        if (request.numero() != siguienteNumero) {
+            throw new ConflictoException("El siguiente número de plaza en la planta "
+                    + request.planta() + " es el " + siguienteNumero);
+        }
+
         Plaza plaza = plazaMapper.toEntity(request);
-        return plazaMapper.toResponse(plazaRepository.save(plaza));
+        try {
+            return plazaMapper.toResponse(plazaRepository.saveAndFlush(plaza));
+        } catch (DataIntegrityViolationException error) {
+            throw new ConflictoException("El número de plaza ya está registrado en esa planta");
+        }
     }
 
     @Override

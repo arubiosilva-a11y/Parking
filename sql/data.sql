@@ -7,6 +7,9 @@ ALTER TABLE parking.tarifa
     ADD COLUMN IF NOT EXISTS fecha_activacion_manual timestamp without time zone,
     ADD COLUMN IF NOT EXISTS horas_maximas integer;
 
+-- Garantiza que dos altas simultáneas no repitan el número dentro de una planta.
+CREATE UNIQUE INDEX IF NOT EXISTS plaza_planta_numero_unicos ON parking.plaza (planta, num);
+
 -- Evita mezclar la muestra con datos existentes o cargarla dos veces.
 LOCK TABLE plaza, tarifa, abonado, promocion, ticket, descuento, usuario IN SHARE ROW EXCLUSIVE MODE;
 

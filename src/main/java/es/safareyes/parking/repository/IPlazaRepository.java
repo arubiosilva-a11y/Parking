@@ -17,6 +17,9 @@ public interface IPlazaRepository extends JpaRepository<Plaza, Integer> {
 
     List<Plaza> findAllByPlanta(Integer planta);
 
+    @Query("select coalesce(max(p.numero), 0) from Plaza p where p.planta = :planta and p.numero > 0")
+    int ultimoNumeroPorPlanta(@Param("planta") Integer planta);
+
     List<Plaza> findAllByEstado(Estado estado);
 
     List<Plaza> findAllByTipo(String tipo);

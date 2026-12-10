@@ -211,6 +211,42 @@ class SeguridadParkingTest {
     }
 
     @Test
+    void creaSoloLaSiguientePlazaDeCadaPlanta() throws Exception {
+        plazas.save(new Plaza(null, 15, -1, "NORMAL", Estado.OCUPADO));
+        plazas.save(new Plaza(null, 21, -2, "NORMAL", Estado.BLOQUEADA));
+        String adminBearer = token(EMAIL_ADMIN);
+
+        crearPlaza(adminBearer, 15, -1).andExpect(status().isConflict());
+        crearPlaza(adminBearer, 17, -1).andExpect(status().isConflict());
+        crearPlaza(adminBearer, 1, 0).andExpect(status().isBadRequest());
+        crearPlaza(adminBearer, 1, -3).andExpect(status().isCreated());
+
+        var inicio = new CountDownLatch(1);
+        try (var tareas = Executors.newFixedThreadPool(2)) {
+            var primera = tareas.submit(() -> {
+                inicio.await();
+                return crearPlaza(adminBearer, 16, -1).andReturn().getResponse().getStatus();
+            });
+            var segunda = tareas.submit(() -> {
+                inicio.await();
+                return crearPlaza(adminBearer, 16, -1).andReturn().getResponse().getStatus();
+            });
+            inicio.countDown();
+            assertThat(new Integer[]{primera.get(), segunda.get()}).containsExactlyInAnyOrder(201, 409);
+        }
+        crearPlaza(adminBearer, 17, -1).andExpect(status().isCreated());
+        assertThat(plazas.findAllByPlanta(-1)).extracting(Plaza::getNumero)
+                .containsExactlyInAnyOrder(15, 16, 17);
+    }
+
+    private ResultActions crearPlaza(String adminBearer, int numero, int planta) throws Exception {
+        return mvc.perform(post("/api/v1/plazas").header(HttpHeaders.AUTHORIZATION, adminBearer)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("numero", numero, "planta", planta,
+                        "tipo", "NORMAL", "estado", "LIBRE"))));
+    }
+
+    @Test
     void iniciaSesionConEmailInsensibleAMayusculasYDevuelveErrorGenerico() throws Exception {
         var respuesta = login("ADMIN@example.test", PASSWORD)
                 .andExpect(status().isOk())

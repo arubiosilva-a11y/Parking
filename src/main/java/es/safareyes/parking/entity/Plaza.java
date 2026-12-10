@@ -10,7 +10,8 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Entity
-@Table(name="plaza")
+@Table(name = "plaza", uniqueConstraints = @UniqueConstraint(
+        name = "plaza_planta_numero_unicos", columnNames = {"planta", "num"}))
 @Getter @Setter
 @EqualsAndHashCode
 @NoArgsConstructor

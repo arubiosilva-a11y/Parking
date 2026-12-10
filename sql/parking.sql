@@ -19,7 +19,8 @@ CREATE TABLE plaza (
     num integer,
     planta integer,
     tipo varchar(255),
-    estado varchar(255)
+    estado varchar(255),
+    CONSTRAINT plaza_planta_numero_unicos UNIQUE (planta, num)
 );
 
 CREATE TABLE tarifa (
