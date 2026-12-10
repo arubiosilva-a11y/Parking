@@ -12,7 +12,6 @@ import java.util.*;
 @Getter @Setter
 @EqualsAndHashCode
 @NoArgsConstructor
-@AllArgsConstructor
 @ToString
 
 public class Tarifa {
@@ -32,4 +31,16 @@ public class Tarifa {
 
     @Column(name = "fecha_aplicacion")
     private LocalDateTime fechaAplicacion;
+
+    @Column(name = "fecha_activacion_manual")
+    private LocalDateTime fechaActivacionManual;
+
+    public Tarifa(Integer idTarifa, BigDecimal precioMin, Integer minCortesia, Integer horasMaximas,
+                  LocalDateTime fechaAplicacion) {
+        this.idTarifa = idTarifa;
+        this.precioMin = precioMin;
+        this.minCortesia = minCortesia;
+        this.horasMaximas = horasMaximas;
+        this.fechaAplicacion = fechaAplicacion;
+    }
 }

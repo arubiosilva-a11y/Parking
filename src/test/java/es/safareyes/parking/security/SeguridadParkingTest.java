@@ -1,12 +1,15 @@
 package es.safareyes.parking.security;
 
 import es.safareyes.parking.entity.Abonado;
+import es.safareyes.parking.entity.Plaza;
 import es.safareyes.parking.entity.Tarifa;
 import es.safareyes.parking.entity.Ticket;
 import es.safareyes.parking.entity.Usuario;
+import es.safareyes.parking.enums.Estado;
 import es.safareyes.parking.enums.Rol;
 import es.safareyes.parking.repository.IAbonadoRepository;
 import es.safareyes.parking.repository.IActivacionAbonadoRepository;
+import es.safareyes.parking.repository.IPlazaRepository;
 import es.safareyes.parking.repository.ITarifaRepository;
 import es.safareyes.parking.repository.ITicketRepository;
 import es.safareyes.parking.repository.IUsuarioRepository;
@@ -79,6 +82,7 @@ class SeguridadParkingTest {
     @Autowired private IActivacionAbonadoRepository activaciones;
     @Autowired private ITicketRepository tickets;
     @Autowired private ITarifaRepository tarifas;
+    @Autowired private IPlazaRepository plazas;
     @Autowired private TarifaService tarifaService;
     @Autowired private PasswordEncoder encoder;
 
@@ -88,6 +92,7 @@ class SeguridadParkingTest {
     @BeforeEach
     void prepararDatos() {
         tickets.deleteAll();
+        plazas.deleteAll();
         activaciones.deleteAll();
         usuarios.deleteAll();
         abonados.deleteAll();
@@ -108,6 +113,60 @@ class SeguridadParkingTest {
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
                 .andExpect(jsonPath("$.paths['/api/v1/auth/login'].post.security").isEmpty());
+    }
+
+    @Test
+    void elAdministradorActivaUnaTarifaParaLasNuevasEntradas() throws Exception {
+        LocalDateTime ahora = LocalDateTime.now();
+        Tarifa anterior = tarifas.save(new Tarifa(null, BigDecimal.valueOf(2), 5, 24, ahora.minusDays(1)));
+        Tarifa elegida = tarifas.save(new Tarifa(null, BigDecimal.ONE, 5, 24, ahora.plusDays(2)));
+        plazas.save(new Plaza(null, 1, 0, "NORMAL", Estado.LIBRE));
+        plazas.save(new Plaza(null, 2, 0, "NORMAL", Estado.LIBRE));
+        String adminBearer = token(EMAIL_ADMIN);
+        String operadorBearer = token(EMAIL_OPERADOR);
+        String catalogo = "/api/v1/tarifas";
+        String activar = catalogo + "/" + elegida.getIdTarifa() + "/activacion";
+
+        mvc.perform(get(catalogo).header(HttpHeaders.AUTHORIZATION, operadorBearer))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(activar).header(HttpHeaders.AUTHORIZATION, operadorBearer))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(catalogo).header(HttpHeaders.AUTHORIZATION, adminBearer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tarifas.length()").value(2))
+                .andExpect(jsonPath("$.idTarifaVigente").value(anterior.getIdTarifa()));
+
+        var primeraEntrada = mvc.perform(post("/api/v1/tickets/entrada")
+                        .header(HttpHeaders.AUTHORIZATION, operadorBearer)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"matricula":"1234BCD","tipo":"NORMAL"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.idTarifa").value(anterior.getIdTarifa()))
+                .andReturn();
+        int idPrimerTicket = leer(primeraEntrada.getResponse().getContentAsString()).get("idTicket").asInt();
+
+        mvc.perform(post(activar).header(HttpHeaders.AUTHORIZATION, adminBearer))
+                .andExpect(status().isNoContent());
+        mvc.perform(get(catalogo + "/vigente"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idTarifa").value(elegida.getIdTarifa()));
+        mvc.perform(get(catalogo).header(HttpHeaders.AUTHORIZATION, adminBearer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idTarifaVigente").value(elegida.getIdTarifa()));
+        mvc.perform(post("/api/v1/tickets/entrada")
+                        .header(HttpHeaders.AUTHORIZATION, operadorBearer)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"matricula":"1234BCF","tipo":"NORMAL"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.idTarifa").value(elegida.getIdTarifa()));
+        mvc.perform(get("/api/v1/tickets/{id}", idPrimerTicket)
+                        .header(HttpHeaders.AUTHORIZATION, operadorBearer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idTarifa").value(anterior.getIdTarifa()));
     }
 
     @Test

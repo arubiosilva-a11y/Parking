@@ -68,10 +68,21 @@ class ParkingRepositoryTest {
 
         tarifaRepository.saveAll(List.of(antigua, actual, futura));
 
-        Tarifa tarifa = tarifaRepository.findFirstByFechaAplicacionLessThanEqualOrderByFechaAplicacionDesc(fechaBase.plusDays(20));
+        Tarifa tarifa = tarifaRepository.buscarVigente(fechaBase.plusDays(20));
 
         assertThat(tarifa).isNotNull();
         assertThat(tarifa.getPrecioMin()).isEqualByComparingTo(new BigDecimal("3.00"));
+
+        LocalDateTime activacion = fechaBase.plusDays(2);
+        antigua.setFechaActivacionManual(activacion);
+        tarifaRepository.saveAndFlush(antigua);
+
+        assertThat(tarifaRepository.buscarVigente(activacion.minusSeconds(1)).getIdTarifa())
+                .isEqualTo(actual.getIdTarifa());
+        assertThat(tarifaRepository.buscarVigente(activacion).getIdTarifa())
+                .isEqualTo(antigua.getIdTarifa());
+        assertThat(tarifaRepository.buscarVigente(fechaBase.plusDays(10)).getIdTarifa())
+                .isEqualTo(futura.getIdTarifa());
     }
 
     @Test

@@ -91,8 +91,7 @@ public class TicketServiceImpl implements TicketService {
         }
 
         LocalDateTime ahora = LocalDateTime.now();
-        Tarifa tarifa = tarifaRepository
-                .findFirstByFechaAplicacionLessThanEqualOrderByFechaAplicacionDesc(ahora);
+        Tarifa tarifa = tarifaRepository.buscarVigente(ahora);
         if (tarifa == null) {
             throw new RecursoNoEncontradoException("No hay una tarifa vigente");
         }

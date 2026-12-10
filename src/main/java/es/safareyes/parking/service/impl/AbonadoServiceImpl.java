@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import es.safareyes.parking.repository.IAbonadoRepository;
 
 @Service
-public class AbonadoServiceImpl implements AbonadoService {
+public class        AbonadoServiceImpl implements AbonadoService {
 
     private final IAbonadoRepository abonadoRepository;
     private final AbonadoMapper abonadoMapper;

@@ -21,6 +21,14 @@ API REST de ParkControl. Requiere Java 25, Maven y PostgreSQL.
 
    Conserva el mismo secreto fuera del repositorio entre arranques si necesitas que sigan funcionando los tokens ya emitidos. `CORS_ORIGENES` admite una lista de orígenes separados por comas y usa `http://localhost:4200` por defecto. En un entorno compartido, sirve la API por HTTPS.
 
+## Bases existentes
+
+Antes de arrancar la versión que permite elegir la tarifa vigente, ejecuta [sql/activar-tarifas.sql](sql/activar-tarifas.sql) sobre el esquema `parking` existente:
+
+```bash
+psql "$PARKING_PG_DSN" -v ON_ERROR_STOP=1 -f sql/activar-tarifas.sql
+```
+
 ## Datos de prueba
 
 En una base de desarrollo vacía, ejecuta [sql/data.sql](sql/data.sql) después de `sql/parking.sql` y antes de crear cuentas. El script carga 15 plazas por planta en los tres niveles, tarifas, promociones, abonados y tickets activos y pagados. Si el esquema ya contiene datos, omite la carga.

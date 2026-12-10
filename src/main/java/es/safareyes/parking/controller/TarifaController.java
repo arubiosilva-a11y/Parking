@@ -1,12 +1,14 @@
 package es.safareyes.parking.controller;
 
 import es.safareyes.parking.dto.request.TarifaRequest;
+import es.safareyes.parking.dto.response.CatalogoTarifasResponse;
 import es.safareyes.parking.dto.response.TarifaResponse;
 import es.safareyes.parking.service.TarifaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,6 +27,17 @@ public class TarifaController {
     @GetMapping("/vigente")
     public TarifaResponse consultarVigente() {
         return service.consultarVigente(LocalDateTime.now());
+    }
+
+    @GetMapping
+    public CatalogoTarifasResponse consultarCatalogo() {
+        return service.consultarCatalogo();
+    }
+
+    @PostMapping("/{id}/activacion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void activar(@PathVariable Integer id) {
+        service.activar(id);
     }
 
     @PostMapping

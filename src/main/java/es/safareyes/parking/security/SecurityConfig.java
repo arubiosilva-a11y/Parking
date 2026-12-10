@@ -70,7 +70,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/plazas", "/api/v1/tarifas",
                                 "/api/v1/promociones", "/api/v1/abonados",
                                 "/api/v1/abonados/{id}/activacion").hasRole(ADMIN)
-                        .requestMatchers(HttpMethod.GET, "/api/v1/informes/recaudacion",
+                        .requestMatchers(HttpMethod.POST, "/api/v1/tarifas/{id}/activacion").hasRole(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/tarifas", "/api/v1/informes/recaudacion",
                                 "/api/v1/informes/ocupacion").hasRole(ADMIN)
                         .anyRequest().denyAll())
                 .addFilterBefore(new JwtAuthenticationFilter(jwt, usuarios), UsernamePasswordAuthenticationFilter.class)

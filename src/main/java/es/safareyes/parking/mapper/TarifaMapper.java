@@ -11,10 +11,12 @@ import org.mapstruct.MappingTarget;
 public interface TarifaMapper {
 
     @Mapping(target = "idTarifa", ignore = true)
+    @Mapping(target = "fechaActivacionManual", ignore = true)
     Tarifa toEntity(TarifaRequest request);
 
     TarifaResponse toResponse(Tarifa tarifa);
 
     @Mapping(target = "idTarifa", ignore = true)
+    @Mapping(target = "fechaActivacionManual", ignore = true)
     void actualizar(TarifaRequest request, @MappingTarget Tarifa tarifa);
 }

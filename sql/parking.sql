@@ -27,7 +27,8 @@ CREATE TABLE tarifa (
     precio_min numeric,
     min_cortesia integer,
     horas_maximas integer,
-    fecha_aplicacion timestamp without time zone
+    fecha_aplicacion timestamp without time zone,
+    fecha_activacion_manual timestamp without time zone
 );
 
 CREATE TABLE promocion (
