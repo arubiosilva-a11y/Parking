@@ -37,7 +37,7 @@ public class TarifaServiceImpl implements TarifaService {
         if (manual != null && !manual.isAfter(fecha)
                 && (programada == null || programada.isAfter(fecha) || manual.isAfter(programada))) {
             return new TarifaResponse(tarifa.getIdTarifa(), tarifa.getPrecioMin(),
-                    tarifa.getMinCortesia(), tarifa.getHorasMaximas(), manual);
+                    tarifa.getMinCortesia(), manual);
         }
         return tarifaMapper.toResponse(tarifa);
     }

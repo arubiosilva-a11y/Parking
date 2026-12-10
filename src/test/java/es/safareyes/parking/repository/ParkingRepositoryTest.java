@@ -62,9 +62,9 @@ class ParkingRepositoryTest {
     @Test
     void tarifaRepository_shouldReturnNewestTarifaByDate() {
         LocalDateTime fechaBase = LocalDateTime.of(2026, 10, 1, 8, 0);
-        Tarifa antigua = new Tarifa(null, new BigDecimal("2.00"), 5, 8, fechaBase.minusDays(10));
-        Tarifa actual = new Tarifa(null, new BigDecimal("2.50"), 10, 12, fechaBase);
-        Tarifa futura = new Tarifa(null, new BigDecimal("3.00"), 15, 24, fechaBase.plusDays(10));
+        Tarifa antigua = new Tarifa(null, new BigDecimal("2.00"), 5, fechaBase.minusDays(10));
+        Tarifa actual = new Tarifa(null, new BigDecimal("2.50"), 10, fechaBase);
+        Tarifa futura = new Tarifa(null, new BigDecimal("3.00"), 15, fechaBase.plusDays(10));
 
         tarifaRepository.saveAll(List.of(antigua, actual, futura));
 
@@ -114,7 +114,7 @@ class ParkingRepositoryTest {
     void ticketRepository_shouldFindTicketByMatriculaAndLoadRelations() {
         Abonado abonado = abonadoRepository.save(new Abonado(null, "Luis", "luis@test.com", "9999ZZZ", LocalDateTime.now().plusDays(10), LocalDateTime.now().minusDays(10)));
         Plaza plaza = plazaRepository.save(new Plaza(null, 10, 2, "Coche", null));
-        Tarifa tarifa = tarifaRepository.save(new Tarifa(null, new BigDecimal("1.80"), 15, 24, LocalDateTime.now().minusDays(1)));
+        Tarifa tarifa = tarifaRepository.save(new Tarifa(null, new BigDecimal("1.80"), 15, LocalDateTime.now().minusDays(1)));
         Promocion promocion = promocionRepository.save(new Promocion(null, "Navidad", "Descuento", new BigDecimal("5.00")));
 
         Ticket ticket = new Ticket(

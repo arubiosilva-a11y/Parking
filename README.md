@@ -23,10 +23,11 @@ API REST de ParkControl. Requiere Java 25, Maven y PostgreSQL.
 
 ## Bases existentes
 
-Antes de arrancar la versión que permite elegir la tarifa vigente, ejecuta [sql/activar-tarifas.sql](sql/activar-tarifas.sql) sobre el esquema `parking` existente:
+Si la base ya estaba instalada, ejecuta solo esta sentencia de [sql/data.sql](sql/data.sql) antes de arrancar la API. Puedes repetirla si la columna ya existe.
 
-```bash
-psql "$PARKING_PG_DSN" -v ON_ERROR_STOP=1 -f sql/activar-tarifas.sql
+```sql
+ALTER TABLE parking.tarifa
+    ADD COLUMN IF NOT EXISTS fecha_activacion_manual timestamp without time zone;
 ```
 
 ## Datos de prueba

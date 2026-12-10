@@ -291,10 +291,7 @@ public class TicketServiceImpl implements TicketService {
             return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         }
 
-        long bloquesDe24Horas = Math.max(1, (minutos + 1439) / 1440);
-        long maximoFacturable = (long) tarifa.getHorasMaximas() * 60 * bloquesDe24Horas;
-        BigDecimal minutosFacturables = BigDecimal.valueOf(minutos).subtract(descuento)
-                .max(BigDecimal.ZERO).min(BigDecimal.valueOf(maximoFacturable));
+        BigDecimal minutosFacturables = BigDecimal.valueOf(minutos).subtract(descuento).max(BigDecimal.ZERO);
 
         return tarifa.getPrecioMin().multiply(minutosFacturables).setScale(2, RoundingMode.HALF_UP);
     }

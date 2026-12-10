@@ -7,6 +7,5 @@ public record TarifaResponse(
         Integer idTarifa,
         BigDecimal precioMin,
         Integer minCortesia,
-        Integer horasMaximas,
         LocalDateTime fechaAplicacion
 ) {}
